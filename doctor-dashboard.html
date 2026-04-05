@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Doctor Dashboard — MediConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--teal:#0A9E8F;--teal-dark:#077a6e;--teal-light:#e6f7f5;--navy:#0B1E3D;--cream:#FAFAF7;--muted:#6b7280;--border:#e5e7eb;--radius:14px;}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);display:flex;min-height:100vh;}
+.sidebar{width:260px;background:var(--navy);display:flex;flex-direction:column;padding:28px 20px;position:fixed;top:0;left:0;bottom:0;z-index:50;}
+.sidebar-logo{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:white;display:flex;align-items:center;gap:10px;margin-bottom:36px;padding:0 8px;}
+.sidebar-section{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.35);padding:0 8px;margin-bottom:10px;margin-top:20px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;cursor:pointer;transition:.2s;color:rgba(255,255,255,0.6);font-size:.9rem;font-weight:500;margin-bottom:4px;text-decoration:none;}
+.nav-item:hover,.nav-item.active{background:rgba(10,158,143,0.25);color:var(--teal);}
+.nav-icon{font-size:1.1rem;width:24px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--teal);color:white;font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:50px;}
+.sidebar-bottom{margin-top:auto;}
+.user-card{background:rgba(255,255,255,0.07);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;}
+.user-avatar{width:38px;height:38px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.9rem;}
+.user-name{font-size:.88rem;font-weight:600;color:white;}
+.user-role{font-size:.75rem;color:rgba(255,255,255,0.45);}
+.main{margin-left:260px;flex:1;padding:32px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+.topbar h1{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--navy);}
+.topbar p{font-size:.9rem;color:var(--muted);margin-top:2px;}
+.topbar-actions{display:flex;align-items:center;gap:12px;}
+.status-toggle{display:flex;align-items:center;gap:8px;background:white;border:1.5px solid var(--border);padding:9px 16px;border-radius:50px;cursor:pointer;font-size:.88rem;font-weight:600;color:var(--teal);}
+.status-dot{width:10px;height:10px;background:var(--teal);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(1.3);}}
+.btn-rx{background:var(--teal);color:white;border:none;padding:11px 20px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;transition:.2s;}
+.btn-rx:hover{background:var(--teal-dark);}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-bottom:28px;}
+.stat-card{background:white;border-radius:var(--radius);padding:22px 20px;border:1px solid var(--border);}
+.stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;}
+.si-teal{background:var(--teal-light);}
+.si-blue{background:#eff6ff;}
+.si-amber{background:#fffbeb;}
+.si-green{background:#f0fdf4;}
+.stat-num{font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--navy);}
+.stat-label{font-size:.82rem;color:var(--muted);margin-top:3px;}
+.main-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;margin-bottom:24px;}
+.card{background:white;border-radius:var(--radius);border:1px solid var(--border);padding:24px;}
+.card-title{font-size:1rem;font-weight:700;color:var(--navy);margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;}
+.card-link{font-size:.82rem;color:var(--teal);font-weight:600;cursor:pointer;}
+.patient-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:.2s;}
+.patient-item:last-child{border-bottom:none;}
+.patient-item:hover{background:var(--cream);margin:0 -12px;padding:12px 12px;border-radius:10px;}
+.p-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:white;font-size:.9rem;flex-shrink:0;}
+.pa1{background:linear-gradient(135deg,#ec4899,#be185d);}
+.pa2{background:linear-gradient(135deg,#3b82f6,#1d4ed8);}
+.pa3{background:linear-gradient(135deg,#10b981,#059669);}
+.pa4{background:linear-gradient(135deg,#f59e0b,#d97706);}
+.p-info h4{font-size:.88rem;font-weight:600;color:var(--navy);}
+.p-info p{font-size:.78rem;color:var(--muted);}
+.badge{font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:50px;display:inline-block;margin-left:auto;}
+.badge-teal{background:var(--teal-light);color:var(--teal);}
+.badge-amber{background:#fffbeb;color:#d97706;}
+.badge-red{background:#fef2f2;color:#ef4444;}
+.btn-view{background:var(--teal-light);color:var(--teal);border:none;padding:7px 14px;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;transition:.2s;margin-left:8px;}
+.btn-view:hover{background:var(--teal);color:white;}
+
+/* RX WRITER */
+.rx-writer{background:white;border-radius:var(--radius);border:1px solid var(--border);padding:28px;}
+.rx-header{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:18px;border-bottom:2px dashed var(--border);}
+.rx-logo{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:var(--navy);}
+.rx-doc-info{margin-left:auto;text-align:right;font-size:.78rem;color:var(--muted);}
+.rx-doc-info strong{display:block;font-size:.88rem;color:var(--navy);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.form-group{margin-bottom:0;}
+label{display:block;font-size:.8rem;font-weight:600;color:var(--navy);margin-bottom:5px;}
+input,select,textarea{width:100%;padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--navy);outline:none;transition:.2s;background:white;}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(10,158,143,0.1);}
+textarea{resize:vertical;min-height:80px;}
+.rx-table{width:100%;border-collapse:collapse;margin:18px 0;}
+.rx-table th{background:var(--cream);padding:10px 12px;font-size:.78rem;font-weight:700;color:var(--navy);text-align:left;border-bottom:1px solid var(--border);}
+.rx-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.rx-table td input{border:none;background:var(--cream);border-radius:6px;padding:7px 10px;font-size:.85rem;}
+.rx-table td input:focus{background:var(--teal-light);border:none;box-shadow:none;}
+.btn-add-med{background:var(--teal-light);color:var(--teal);border:1.5px dashed var(--teal);padding:9px 16px;border-radius:9px;font-size:.85rem;font-weight:700;cursor:pointer;width:100%;transition:.2s;margin-top:4px;}
+.btn-add-med:hover{background:var(--teal);color:white;border-style:solid;}
+.btn-del{background:none;border:none;color:#ef4444;cursor:pointer;font-size:1rem;padding:4px;}
+.rx-footer-actions{display:flex;gap:12px;margin-top:20px;}
+.btn-preview{flex:1;background:var(--cream);color:var(--navy);border:1.5px solid var(--border);padding:12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:.2s;}
+.btn-preview:hover{border-color:var(--teal);color:var(--teal);}
+.btn-send{flex:2;background:var(--teal);color:white;border:none;padding:12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;transition:.2s;}
+.btn-send:hover{background:var(--teal-dark);}
+
+/* PRESCRIPTION PREVIEW MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(11,30,61,0.6);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:flex;}
+.modal{background:white;border-radius:20px;padding:0;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--cream);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;}
+.rx-preview{padding:40px;}
+.rx-preview-header{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:20px;border-bottom:3px solid var(--teal);margin-bottom:24px;}
+.rx-preview-header .clinic{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;color:var(--navy);}
+.rx-preview-header .clinic p{font-size:.82rem;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;margin-top:4px;}
+.rx-stamp{background:var(--teal);color:white;padding:10px 18px;border-radius:10px;text-align:right;}
+.rx-stamp div{font-size:.75rem;opacity:.8;}
+.rx-stamp strong{font-size:.95rem;}
+.rx-patient-info{display:grid;grid-template-columns:1fr 1fr;gap:16px;background:var(--cream);border-radius:12px;padding:16px;margin-bottom:24px;}
+.rx-patient-info div{font-size:.85rem;color:var(--muted);}
+.rx-patient-info strong{display:block;font-size:.9rem;color:var(--navy);font-weight:700;}
+.rx-meds-title{font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:12px;}
+.rx-med-row{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--cream);border-radius:10px;margin-bottom:8px;}
+.rx-med-num{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--teal);width:24px;flex-shrink:0;}
+.rx-med-row h4{font-size:.92rem;font-weight:700;color:var(--navy);}
+.rx-med-row p{font-size:.8rem;color:var(--muted);}
+.rx-sig{margin-top:20px;padding-top:20px;border-top:1px dashed var(--border);}
+.rx-sig-line{height:50px;border-bottom:1.5px solid var(--navy);margin-bottom:6px;width:180px;}
+.rx-sig p{font-size:.78rem;color:var(--muted);}
+.rx-print-btns{display:flex;gap:12px;padding:20px 40px;border-top:1px solid var(--border);}
+.btn-print{flex:1;background:var(--teal);color:white;border:none;padding:12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;}
+.btn-close-rx{flex:1;background:var(--cream);color:var(--navy);border:1.5px solid var(--border);padding:12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:700;cursor:pointer;}
+.success-toast{position:fixed;bottom:30px;right:30px;background:var(--navy);color:white;padding:16px 24px;border-radius:12px;font-size:.9rem;font-weight:600;z-index:300;transform:translateY(100px);transition:.4s;display:flex;align-items:center;gap:10px;}
+.success-toast.show{transform:translateY(0);}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="sidebar-logo">🩺 MediConnect</div>
+  <div class="sidebar-section">Doctor Panel</div>
+  <a class="nav-item active"><span class="nav-icon">🏠</span>Dashboard</a>
+  <a class="nav-item"><span class="nav-icon">👥</span>My Patients<span class="nav-badge">4</span></a>
+  <a class="nav-item" href="video-call.html"><span class="nav-icon">🎥</span>Video Consult</a>
+  <a class="nav-item"><span class="nav-icon">💊</span>Prescriptions</a>
+  <a class="nav-item"><span class="nav-icon">📅</span>Schedule</a>
+  <a class="nav-item"><span class="nav-icon">💬</span>Messages<span class="nav-badge">5</span></a>
+  <div class="sidebar-section">Account</div>
+  <a class="nav-item"><span class="nav-icon">⚙️</span>Settings</a>
+  <a class="nav-item" href="index.html"><span class="nav-icon">🚪</span>Log Out</a>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="user-avatar">PS</div>
+      <div><div class="user-name">Dr. Priya Sharma</div><div class="user-role">General Physician</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h1>Doctor Dashboard 👨‍⚕️</h1>
+      <p>Welcome back, Dr. Sharma. You have 4 patients today.</p>
+    </div>
+    <div class="topbar-actions">
+      <div class="status-toggle"><div class="status-dot"></div>Online</div>
+      <button class="btn-rx" onclick="openRxModal()">✏️ Write Prescription</button>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon si-teal">👥</div></div>
+      <div class="stat-num">4</div><div class="stat-label">Today's Patients</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon si-blue">💊</div></div>
+      <div class="stat-num">18</div><div class="stat-label">Prescriptions This Month</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon si-amber">⭐</div></div>
+      <div class="stat-num">4.9</div><div class="stat-label">Patient Rating</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-top"><div class="stat-icon si-green">💰</div></div>
+      <div class="stat-num">312</div><div class="stat-label">Total Consultations</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- PATIENT LIST -->
+    <div class="card">
+      <div class="card-title">Today's Patients <a class="card-link">View all</a></div>
+      <div class="patient-item">
+        <div class="p-avatar pa1">RG</div>
+        <div class="p-info"><h4>Riya Gupta, 28F</h4><p>10:30 AM · Fever, headache</p></div>
+        <div class="badge badge-teal">In Queue</div>
+        <button class="btn-view" onclick="openRxForPatient('Riya Gupta')">Prescribe</button>
+      </div>
+      <div class="patient-item">
+        <div class="p-avatar pa2">AS</div>
+        <div class="p-info"><h4>Arjun Singh, 42M</h4><p>11:30 AM · Chest pain review</p></div>
+        <div class="badge badge-amber">Waiting</div>
+        <button class="btn-view" onclick="openRxForPatient('Arjun Singh')">Prescribe</button>
+      </div>
+      <div class="patient-item">
+        <div class="p-avatar pa3">NK</div>
+        <div class="p-info"><h4>Neha Krishnan, 35F</h4><p>2:00 PM · Skin allergy</p></div>
+        <div class="badge badge-amber">Scheduled</div>
+        <button class="btn-view" onclick="openRxForPatient('Neha Krishnan')">Prescribe</button>
+      </div>
+      <div class="patient-item">
+        <div class="p-avatar pa4">VR</div>
+        <div class="p-info"><h4>Vijay Rao, 55M</h4><p>4:00 PM · Diabetes follow-up</p></div>
+        <div class="badge badge-amber">Scheduled</div>
+        <button class="btn-view" onclick="openRxForPatient('Vijay Rao')">Prescribe</button>
+      </div>
+    </div>
+
+    <!-- E-PRESCRIPTION WRITER -->
+    <div class="rx-writer" id="rx-writer">
+      <div class="rx-header">
+        <div>
+          <div class="rx-logo">🩺 E-Prescription</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:2px;">MediConnect Platform</div>
+        </div>
+        <div class="rx-doc-info">
+          <strong>Dr. Priya Sharma</strong>
+          MBBS, MD — General Physician<br>Reg. No: MCI-45892
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group"><label>Patient Name</label><input type="text" id="rx-patient" placeholder="Enter patient name"/></div>
+        <div class="form-group"><label>Age / Gender</label><input type="text" placeholder="e.g. 28 / Female"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Diagnosis</label><input type="text" id="rx-diagnosis" placeholder="e.g. Viral fever, headache"/></div>
+        <div class="form-group"><label>Date</label><input type="date" id="rx-date"/></div>
+      </div>
+
+      <label style="margin-bottom:8px;display:block;font-size:.82rem;font-weight:700;color:var(--navy);">Medicines</label>
+      <table class="rx-table">
+        <thead><tr><th>#</th><th>Medicine Name</th><th>Dosage</th><th>Duration</th><th>Instructions</th><th></th></tr></thead>
+        <tbody id="med-rows">
+          <tr>
+            <td style="font-weight:700;color:var(--teal);">1.</td>
+            <td><input type="text" placeholder="e.g. Paracetamol 500mg"/></td>
+            <td><input type="text" placeholder="2x daily"/></td>
+            <td><input type="text" placeholder="5 days"/></td>
+            <td><input type="text" placeholder="After meals"/></td>
+            <td><button class="btn-del" onclick="delRow(this)">🗑</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <button class="btn-add-med" onclick="addMed()">+ Add Another Medicine</button>
+
+      <div class="form-group" style="margin-top:14px;">
+        <label>Doctor's Advice / Notes</label>
+        <textarea id="rx-advice" placeholder="Rest for 3 days, drink plenty of fluids, avoid cold drinks..."></textarea>
+      </div>
+
+      <div class="rx-footer-actions">
+        <button class="btn-preview" onclick="previewRx()">👁 Preview</button>
+        <button class="btn-send" onclick="sendRx()">📤 Send Prescription</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RX PREVIEW MODAL -->
+<div class="modal-overlay" id="rx-modal">
+  <div class="modal" style="position:relative;">
+    <div class="rx-preview">
+      <div class="rx-preview-header">
+        <div class="clinic">
+          <div>🩺 MediConnect Clinic</div>
+          <p>Online Telehealth Platform · www.mediconnect.in<br>24/7 Support: 1800-MED-CARE</p>
+        </div>
+        <div class="rx-stamp">
+          <div>Date</div>
+          <strong id="prev-date">April 5, 2025</strong>
+        </div>
+      </div>
+      <div class="rx-patient-info">
+        <div><div>Patient Name</div><strong id="prev-patient">Riya Gupta</strong></div>
+        <div><div>Diagnosis</div><strong id="prev-diagnosis">Viral fever, headache</strong></div>
+        <div><div>Doctor</div><strong>Dr. Priya Sharma, MD</strong></div>
+        <div><div>Reg. No</div><strong>MCI-45892</strong></div>
+      </div>
+      <div class="rx-meds-title">℞ Prescribed Medicines</div>
+      <div id="prev-meds"></div>
+      <div style="margin-top:16px;padding:14px;background:var(--teal-light);border-radius:10px;">
+        <div style="font-size:.75rem;font-weight:700;color:var(--teal);margin-bottom:6px;">DOCTOR'S ADVICE</div>
+        <div style="font-size:.85rem;color:var(--navy);" id="prev-advice">Rest for 3 days, drink plenty of fluids.</div>
+      </div>
+      <div class="rx-sig">
+        <div class="rx-sig-line"></div>
+        <p>Dr. Priya Sharma · MBBS, MD · General Physician</p>
+        <p style="margin-top:4px;">MCI Reg. No: MCI-45892 · Valid for 30 days</p>
+      </div>
+    </div>
+    <div class="rx-print-btns">
+      <button class="btn-print" onclick="window.print()">🖨 Print / Download PDF</button>
+      <button class="btn-close-rx" onclick="closeRxModal()">✕ Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="success-toast" id="toast">✅ Prescription sent successfully!</div>
+
+<script>
+let medCount=1;
+function addMed(){
+  medCount++;
+  const tbody=document.getElementById('med-rows');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td style="font-weight:700;color:var(--teal);">${medCount}.</td><td><input type="text" placeholder="Medicine name"/></td><td><input type="text" placeholder="Dosage"/></td><td><input type="text" placeholder="Duration"/></td><td><input type="text" placeholder="Instructions"/></td><td><button class="btn-del" onclick="delRow(this)">🗑</button></td>`;
+  tbody.appendChild(tr);
+}
+function delRow(btn){
+  if(document.querySelectorAll('#med-rows tr').length>1)btn.closest('tr').remove();
+}
+function openRxModal(){document.getElementById('rx-writer').scrollIntoView({behavior:'smooth'});}
+function openRxForPatient(name){
+  document.getElementById('rx-patient').value=name;
+  document.getElementById('rx-writer').scrollIntoView({behavior:'smooth'});
+}
+function previewRx(){
+  const patient=document.getElementById('rx-patient').value||'Patient Name';
+  const diagnosis=document.getElementById('rx-diagnosis').value||'Diagnosis';
+  const advice=document.getElementById('rx-advice').value||'Follow prescription carefully.';
+  document.getElementById('prev-patient').textContent=patient;
+  document.getElementById('prev-diagnosis').textContent=diagnosis;
+  document.getElementById('prev-advice').textContent=advice;
+  document.getElementById('prev-date').textContent=new Date().toLocaleDateString('en-IN',{year:'numeric',month:'long',day:'numeric'});
+  const rows=document.querySelectorAll('#med-rows tr');
+  let html='';
+  rows.forEach((r,i)=>{
+    const inputs=r.querySelectorAll('input');
+    const name=inputs[0].value||'Medicine '+(i+1);
+    const dose=inputs[1].value||'As directed';
+    const dur=inputs[2].value||'As prescribed';
+    const inst=inputs[3].value||'';
+    html+=`<div class="rx-med-row"><div class="rx-med-num">${i+1}.</div><div><h4>${name}</h4><p>${dose} · ${dur}${inst?' · '+inst:''}</p></div></div>`;
+  });
+  document.getElementById('prev-meds').innerHTML=html;
+  document.getElementById('rx-modal').classList.add('open');
+}
+function closeRxModal(){document.getElementById('rx-modal').classList.remove('open');}
+function sendRx(){
+  const t=document.getElementById('toast');
+  t.textContent='📤 Prescription sent to patient successfully!';
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+document.getElementById('rx-date').valueAsDate=new Date();
+document.getElementById('rx-modal').addEventListener('click',function(e){if(e.target===this)closeRxModal();});
+</script>
+</body>
+</html>

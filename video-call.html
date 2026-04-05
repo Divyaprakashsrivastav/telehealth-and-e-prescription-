@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Video Consultation — MediConnect</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--teal:#0A9E8F;--navy:#0B1E3D;--cream:#FAFAF7;--muted:#6b7280;--border:#e5e7eb;}
+body{font-family:'DM Sans',sans-serif;background:#0d1117;min-height:100vh;display:flex;flex-direction:column;}
+
+/* HEADER */
+.vc-header{background:rgba(255,255,255,0.05);border-bottom:1px solid rgba(255,255,255,0.08);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;}
+.vc-logo{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;color:white;display:flex;align-items:center;gap:8px;}
+.call-info{display:flex;align-items:center;gap:12px;}
+.call-info h3{font-size:.95rem;font-weight:600;color:white;}
+.call-info p{font-size:.8rem;color:rgba(255,255,255,0.5);}
+.recording-badge{display:flex;align-items:center;gap:6px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#f87171;font-size:.78rem;font-weight:700;padding:5px 12px;border-radius:50px;}
+.rec-dot{width:7px;height:7px;background:#ef4444;border-radius:50%;animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+.timer{font-size:.9rem;font-weight:600;color:rgba(255,255,255,0.7);font-variant-numeric:tabular-nums;}
+
+/* VIDEO GRID */
+.vc-body{flex:1;display:grid;grid-template-columns:1fr 340px;gap:0;}
+.video-main{position:relative;background:#111827;display:flex;align-items:center;justify-content:center;}
+.video-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0d1117,#1a2744);display:flex;align-items:center;justify-content:center;}
+.doctor-video-placeholder{text-align:center;}
+.doc-big-avatar{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#077a6e);display:flex;align-items:center;justify-content:center;font-size:2.8rem;font-weight:700;color:white;margin:0 auto 16px;border:4px solid rgba(10,158,143,0.4);}
+.doctor-video-placeholder h3{font-size:1.1rem;font-weight:600;color:white;margin-bottom:6px;}
+.doctor-video-placeholder p{font-size:.85rem;color:rgba(255,255,255,0.5);}
+.live-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(10,158,143,0.2);border:1px solid var(--teal);color:#5dd9cf;font-size:.75rem;font-weight:700;padding:4px 12px;border-radius:50px;margin-top:12px;}
+
+/* SELF VIDEO */
+.self-video{position:absolute;bottom:24px;right:24px;width:180px;height:130px;background:#1f2937;border-radius:14px;border:2px solid rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.self-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#6366f1,#4f46e5);display:flex;align-items:center;justify-content:center;color:white;font-size:1.2rem;font-weight:700;}
+.self-label{position:absolute;bottom:8px;left:10px;font-size:.72rem;color:rgba(255,255,255,0.7);font-weight:600;}
+
+/* SIDE PANEL */
+.side-panel{background:#111827;border-left:1px solid rgba(255,255,255,0.08);display:flex;flex-direction:column;}
+.panel-tabs{display:flex;border-bottom:1px solid rgba(255,255,255,0.08);}
+.panel-tab{flex:1;padding:14px;text-align:center;font-size:.83rem;font-weight:600;color:rgba(255,255,255,0.4);cursor:pointer;border-bottom:2px solid transparent;transition:.2s;}
+.panel-tab.active{color:var(--teal);border-bottom-color:var(--teal);}
+.panel-content{flex:1;overflow-y:auto;padding:20px;}
+.chat-messages{display:flex;flex-direction:column;gap:14px;margin-bottom:16px;}
+.msg{max-width:85%;}
+.msg.me{align-self:flex-end;}
+.msg-bubble{padding:10px 14px;border-radius:12px;font-size:.83rem;line-height:1.5;}
+.msg:not(.me) .msg-bubble{background:rgba(255,255,255,0.08);color:rgba(255,255,255,0.85);}
+.msg.me .msg-bubble{background:var(--teal);color:white;}
+.msg-time{font-size:.7rem;color:rgba(255,255,255,0.3);margin-top:4px;text-align:right;}
+.msg:not(.me) .msg-time{text-align:left;}
+.msg-sender{font-size:.72rem;color:rgba(255,255,255,0.4);margin-bottom:4px;}
+.chat-input-area{border-top:1px solid rgba(255,255,255,0.08);padding:16px 20px;display:flex;gap:10px;}
+.chat-input{flex:1;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px 14px;color:white;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;}
+.chat-input::placeholder{color:rgba(255,255,255,0.3);}
+.chat-input:focus{border-color:var(--teal);}
+.btn-send-msg{background:var(--teal);border:none;width:38px;height:38px;border-radius:9px;color:white;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;}
+
+/* NOTES PANEL */
+.notes-area{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:12px;color:rgba(255,255,255,0.8);font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;resize:none;min-height:200px;line-height:1.7;}
+.notes-area::placeholder{color:rgba(255,255,255,0.2);}
+.quick-rx{margin-top:16px;}
+.quick-rx h4{font-size:.8rem;font-weight:700;color:rgba(255,255,255,0.5);margin-bottom:10px;text-transform:uppercase;letter-spacing:.05em;}
+.quick-chip{display:inline-block;background:rgba(10,158,143,0.15);border:1px solid rgba(10,158,143,0.3);color:#5dd9cf;font-size:.75rem;padding:5px 12px;border-radius:50px;cursor:pointer;margin:4px;transition:.2s;}
+.quick-chip:hover{background:rgba(10,158,143,0.3);}
+
+/* CONTROLS */
+.vc-controls{background:#111827;border-top:1px solid rgba(255,255,255,0.08);padding:20px 24px;display:flex;align-items:center;justify-content:center;gap:16px;}
+.ctrl-btn{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.3rem;transition:.25s;}
+.ctrl-btn.normal{background:rgba(255,255,255,0.08);}
+.ctrl-btn.normal:hover{background:rgba(255,255,255,0.15);}
+.ctrl-btn.off{background:rgba(239,68,68,0.2);}
+.ctrl-btn.danger{background:#ef4444;width:62px;height:62px;}
+.ctrl-btn.danger:hover{background:#dc2626;transform:scale(1.05);}
+.ctrl-label{font-size:.7rem;color:rgba(255,255,255,0.4);margin-top:6px;text-align:center;}
+.ctrl-item{display:flex;flex-direction:column;align-items:center;}
+
+/* WAITING SCREEN */
+.waiting-screen{position:fixed;inset:0;background:#0d1117;z-index:100;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;}
+.waiting-screen.hidden{display:none;}
+.waiting-ring{width:160px;height:160px;border-radius:50%;border:3px solid rgba(10,158,143,0.2);border-top-color:var(--teal);animation:spin 1.5s linear infinite;display:flex;align-items:center;justify-content:center;margin:0 auto 30px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.waiting-avatar{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--teal),#077a6e);display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:700;color:white;}
+.waiting-screen h2{font-family:'Playfair Display',serif;font-size:1.8rem;color:white;margin-bottom:10px;}
+.waiting-screen p{font-size:.9rem;color:rgba(255,255,255,0.5);margin-bottom:30px;}
+.btn-join{background:var(--teal);color:white;border:none;padding:16px 40px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:.25s;}
+.btn-join:hover{background:#077a6e;transform:scale(1.03);}
+.btn-back{background:transparent;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.15);padding:12px 24px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:.9rem;cursor:pointer;margin-left:12px;}
+</style>
+</head>
+<body>
+
+<!-- WAITING ROOM -->
+<div class="waiting-screen" id="waiting">
+  <div class="waiting-ring"><div class="waiting-avatar">PS</div></div>
+  <h2>Connecting to Dr. Priya Sharma</h2>
+  <p>Please wait, your doctor will join shortly.<br>Make sure your camera and microphone are on.</p>
+  <div>
+    <button class="btn-join" onclick="joinCall()">Join Consultation</button>
+    <button class="btn-back" onclick="window.location.href='patient-dashboard.html'">← Go Back</button>
+  </div>
+</div>
+
+<!-- CALL UI -->
+<div id="call-ui" style="display:none;flex:1;flex-direction:column;height:100vh;">
+
+  <!-- HEADER -->
+  <div class="vc-header">
+    <div class="vc-logo">🩺 MediConnect</div>
+    <div class="call-info">
+      <div>
+        <h3>Dr. Priya Sharma — General Physician</h3>
+        <p>Secure end-to-end encrypted consultation</p>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px;">
+      <div class="recording-badge"><div class="rec-dot"></div>LIVE</div>
+      <div class="timer" id="timer">00:00</div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="vc-body" style="flex:1;">
+    <!-- VIDEO -->
+    <div class="video-main">
+      <div class="video-bg">
+        <div class="doctor-video-placeholder">
+          <div class="doc-big-avatar">PS</div>
+          <h3>Dr. Priya Sharma</h3>
+          <p>General Physician · MCI Registered</p>
+          <div class="live-badge"><div style="width:6px;height:6px;background:#5dd9cf;border-radius:50%;"></div>Camera On</div>
+        </div>
+      </div>
+      <!-- SELF VIEW -->
+      <div class="self-video">
+        <div class="self-avatar">RG</div>
+        <div class="self-label">You</div>
+      </div>
+    </div>
+
+    <!-- SIDE PANEL -->
+    <div class="side-panel">
+      <div class="panel-tabs">
+        <div class="panel-tab active" onclick="switchPanel('chat',this)">💬 Chat</div>
+        <div class="panel-tab" onclick="switchPanel('notes',this)">📝 Notes</div>
+        <div class="panel-tab" onclick="switchPanel('rx',this)">💊 Rx</div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="panel-content" id="panel-chat">
+        <div class="chat-messages" id="messages">
+          <div class="msg">
+            <div class="msg-sender">Dr. Priya Sharma</div>
+            <div class="msg-bubble">Hello Riya! Good to see you. How are you feeling today? Can you describe your symptoms?</div>
+            <div class="msg-time">10:31 AM</div>
+          </div>
+          <div class="msg me">
+            <div class="msg-bubble">Hi Doctor! I've had a fever since yesterday evening, around 101°F. Also have a bad headache.</div>
+            <div class="msg-time">10:32 AM</div>
+          </div>
+          <div class="msg">
+            <div class="msg-sender">Dr. Priya Sharma</div>
+            <div class="msg-bubble">I see. Any cough, cold or body ache? How long has this been going on?</div>
+            <div class="msg-time">10:32 AM</div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input-area" id="chat-input-area">
+        <input class="chat-input" type="text" id="chat-input" placeholder="Type a message..." onkeypress="handleEnter(event)"/>
+        <button class="btn-send-msg" onclick="sendMessage()">➤</button>
+      </div>
+
+      <!-- NOTES -->
+      <div class="panel-content" id="panel-notes" style="display:none;">
+        <textarea class="notes-area" placeholder="Doctor's notes:&#10;&#10;- Chief complaint: &#10;- Duration: &#10;- Vitals: &#10;- Assessment: &#10;- Plan:"></textarea>
+        <div class="quick-rx">
+          <h4>Quick Symptoms</h4>
+          <span class="quick-chip" onclick="addNote('Fever')">🌡 Fever</span>
+          <span class="quick-chip" onclick="addNote('Headache')">🤕 Headache</span>
+          <span class="quick-chip" onclick="addNote('Cold & Cough')">🤧 Cold & Cough</span>
+          <span class="quick-chip" onclick="addNote('Body ache')">💪 Body ache</span>
+          <span class="quick-chip" onclick="addNote('Nausea')">😞 Nausea</span>
+          <span class="quick-chip" onclick="addNote('Fatigue')">😴 Fatigue</span>
+        </div>
+      </div>
+
+      <!-- RX IN CALL -->
+      <div class="panel-content" id="panel-rx" style="display:none;">
+        <div style="margin-bottom:14px;">
+          <div style="font-size:.78rem;font-weight:700;color:rgba(255,255,255,0.5);margin-bottom:8px;">QUICK PRESCRIPTION</div>
+          <input type="text" style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:10px;color:white;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;margin-bottom:8px;" placeholder="Diagnosis"/>
+          <input type="text" id="rx-med1" style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:10px;color:white;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;margin-bottom:8px;" placeholder="Medicine 1 + dosage"/>
+          <input type="text" style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:10px;color:white;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;margin-bottom:8px;" placeholder="Medicine 2 + dosage"/>
+          <textarea style="width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);border-radius:9px;padding:10px;color:white;font-family:'DM Sans',sans-serif;font-size:.85rem;outline:none;resize:none;height:80px;" placeholder="Advice / instructions..."></textarea>
+        </div>
+        <div style="font-size:.75rem;font-weight:700;color:rgba(255,255,255,0.4);margin-bottom:8px;">COMMON MEDICINES</div>
+        <span class="quick-chip" onclick="addRxMed('Paracetamol 500mg · 2x daily · 5 days')">Paracetamol</span>
+        <span class="quick-chip" onclick="addRxMed('Azithromycin 500mg · 1x daily · 3 days')">Azithromycin</span>
+        <span class="quick-chip" onclick="addRxMed('Vitamin C 500mg · 1x daily · 14 days')">Vitamin C</span>
+        <span class="quick-chip" onclick="addRxMed('Cetirizine 10mg · 1x daily · 5 days')">Cetirizine</span>
+        <span class="quick-chip" onclick="addRxMed('Omeprazole 20mg · before meals · 7 days')">Omeprazole</span>
+        <button style="width:100%;margin-top:14px;background:var(--teal);color:white;border:none;padding:12px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;" onclick="sendRxInCall()">📤 Send Prescription to Patient</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="vc-controls">
+    <div class="ctrl-item">
+      <button class="ctrl-btn normal" id="mic-btn" onclick="toggleCtrl('mic')">🎙</button>
+      <div class="ctrl-label">Mute</div>
+    </div>
+    <div class="ctrl-item">
+      <button class="ctrl-btn normal" id="cam-btn" onclick="toggleCtrl('cam')">📹</button>
+      <div class="ctrl-label">Video</div>
+    </div>
+    <div class="ctrl-item">
+      <button class="ctrl-btn normal" onclick="toggleCtrl('screen')">🖥</button>
+      <div class="ctrl-label">Share</div>
+    </div>
+    <div class="ctrl-item">
+      <button class="ctrl-btn normal">💬</button>
+      <div class="ctrl-label">Chat</div>
+    </div>
+    <div class="ctrl-item">
+      <button class="ctrl-btn danger" onclick="endCall()">📞</button>
+      <div class="ctrl-label" style="color:#f87171;">End Call</div>
+    </div>
+    <div class="ctrl-item">
+      <button class="ctrl-btn normal">⚙️</button>
+      <div class="ctrl-label">Settings</div>
+    </div>
+    <div class="ctrl-item">
+      <button class="ctrl-btn normal">👥</button>
+      <div class="ctrl-label">Participants</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// TIMER
+let seconds=0;let timerInterval;
+function startTimer(){timerInterval=setInterval(()=>{seconds++;const m=String(Math.floor(seconds/60)).padStart(2,'0');const s=String(seconds%60).padStart(2,'0');document.getElementById('timer').textContent=m+':'+s;},1000);}
+
+function joinCall(){
+  document.getElementById('waiting').classList.add('hidden');
+  const ui=document.getElementById('call-ui');
+  ui.style.display='flex';
+  startTimer();
+}
+
+function switchPanel(panel,tab){
+  ['chat','notes','rx'].forEach(p=>{
+    document.getElementById('panel-'+p).style.display=p===panel?'block':'none';
+  });
+  document.querySelectorAll('.panel-tab').forEach(t=>t.classList.remove('active'));
+  tab.classList.add('active');
+  const chatInput=document.getElementById('chat-input-area');
+  chatInput.style.display=panel==='chat'?'flex':'none';
+}
+
+function sendMessage(){
+  const input=document.getElementById('chat-input');
+  const text=input.value.trim();
+  if(!text)return;
+  const msgs=document.getElementById('messages');
+  const div=document.createElement('div');
+  div.className='msg me';
+  const now=new Date();
+  div.innerHTML=`<div class="msg-bubble">${text}</div><div class="msg-time">${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}</div>`;
+  msgs.appendChild(div);
+  input.value='';
+  msgs.scrollTop=msgs.scrollHeight;
+}
+function handleEnter(e){if(e.key==='Enter')sendMessage();}
+
+function toggleCtrl(type){
+  const btn=document.getElementById(type+'-btn');
+  if(btn){btn.classList.toggle('off');btn.classList.toggle('normal');}
+}
+
+function addNote(text){
+  const ta=document.querySelector('.notes-area');
+  ta.value+=(ta.value?'\n':'')+'• '+text;
+}
+function addRxMed(text){document.getElementById('rx-med1').value=text;}
+function sendRxInCall(){
+  alert('✅ Prescription sent to patient\'s dashboard and registered pharmacy!');
+}
+
+function endCall(){
+  clearInterval(timerInterval);
+  if(confirm('End this consultation?'))window.location.href='patient-dashboard.html';
+}
+</script>
+</body>
+</html>
